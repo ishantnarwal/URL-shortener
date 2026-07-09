@@ -1,12 +1,12 @@
 import axios from 'axios';
 
 /**
- * Shared Axios instance configured for session cookies.
- * withCredentials: true sends the session cookie on every request.
+ * Shared Axios instance. Uses relative URLs when served from the same origin
+ * (Express in production) and full URL with credentials for local dev.
  */
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5001',
-  withCredentials: true,
+  baseURL: import.meta.env.VITE_API_URL || '',
+  withCredentials: Boolean(import.meta.env.VITE_API_URL),
   headers: {
     'Content-Type': 'application/json',
   },
