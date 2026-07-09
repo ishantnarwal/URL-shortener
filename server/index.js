@@ -9,6 +9,8 @@ const authRoutes = require('./routes/authRoutes');
 const linkRoutes = require('./routes/linkRoutes');
 const { redirectToLongUrl } = require('./controllers/linkController');
 
+const path = require('path');
+
 const app = express();
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI;
@@ -63,6 +65,12 @@ app.get('/api/health', (req, res) => {
 
 // Short URL redirect — must be after /api routes so "api" isn't treated as a short code
 app.get('/:shortCode', redirectToLongUrl);
+
+// Serve built React frontend in production
+app.use(express.static(path.join(__dirname, '..', 'client', 'dist')));
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'client', 'dist', 'index.html'));
+});
 
 async function start() {
   await connectDB();
